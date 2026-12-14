@@ -90,6 +90,8 @@ It reads the following environment variables:
   gets a notification asking to restart it.
 - `HUDDLEWIRE_MUTED_SOUND`, `HUDDLEWIRE_UNMUTED_SOUND` (optional MP3 files
   played when the microphone is muted or unmuted; set both or neither)
+- `HUDDLEWIRE_SOUND_VOLUME` (defaults to `0.3`): sound volume from `0` to `1`,
+  relative to the system output volume
 
 ## Home Manager
 
@@ -108,6 +110,7 @@ service on Linux and a launchd agent on macOS:
     sounds = {
       muted = ./muted.mp3;
       unmuted = ./unmuted.mp3;
+      volume = 0.3;
     };
   };
 }

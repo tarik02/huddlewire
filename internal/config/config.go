@@ -42,8 +42,9 @@ type Config struct {
 	SlackRelaunchNewOnly bool   `env:"SLACK_RELAUNCH_NEW_ONLY" envDefault:"true"`
 	SlackUserDataDir     string `env:"SLACK_USER_DATA_DIR"`
 
-	MutedSound   string `env:"HUDDLEWIRE_MUTED_SOUND"`
-	UnmutedSound string `env:"HUDDLEWIRE_UNMUTED_SOUND"`
+	MutedSound   string  `env:"HUDDLEWIRE_MUTED_SOUND"`
+	UnmutedSound string  `env:"HUDDLEWIRE_UNMUTED_SOUND"`
+	SoundVolume  float64 `env:"HUDDLEWIRE_SOUND_VOLUME" envDefault:"0.3"`
 }
 
 // ReadSlack reads the Slack endpoint, which is all one-shot commands need.
@@ -73,6 +74,9 @@ func Read() (Config, error) {
 	}
 	if (cfg.MutedSound == "") != (cfg.UnmutedSound == "") {
 		return Config{}, errors.New("HUDDLEWIRE_MUTED_SOUND and HUDDLEWIRE_UNMUTED_SOUND must be set together")
+	}
+	if cfg.SoundVolume < 0 || cfg.SoundVolume > 1 {
+		return Config{}, errors.New("HUDDLEWIRE_SOUND_VOLUME must be between 0 and 1")
 	}
 	return cfg, nil
 }

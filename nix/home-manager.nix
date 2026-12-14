@@ -13,6 +13,7 @@ let
     // lib.optionalAttrs (cfg.sounds.muted != null) {
       HUDDLEWIRE_MUTED_SOUND = "${cfg.sounds.muted}";
       HUDDLEWIRE_UNMUTED_SOUND = "${cfg.sounds.unmuted}";
+      HUDDLEWIRE_SOUND_VOLUME = toString cfg.sounds.volume;
     };
 
   # launchd has no EnvironmentFile, so the agent sources it before starting.
@@ -67,6 +68,11 @@ in
         type = lib.types.nullOr lib.types.path;
         default = null;
         description = "MP3 played when the huddle microphone is unmuted.";
+      };
+      volume = lib.mkOption {
+        type = lib.types.numbers.between 0 1;
+        default = 0.3;
+        description = "Sound volume, relative to the system output volume.";
       };
     };
   };

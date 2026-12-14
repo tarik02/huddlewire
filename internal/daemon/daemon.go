@@ -55,7 +55,7 @@ func Run(ctx context.Context, log *zap.Logger, cfg config.Config) error {
 	}
 
 	if cfg.MutedSound != "" {
-		sounds, err := sound.Load(cfg.MutedSound, cfg.UnmutedSound)
+		sounds, err := sound.Load(cfg.MutedSound, cfg.UnmutedSound, cfg.SoundVolume)
 		if err != nil {
 			return err
 		}

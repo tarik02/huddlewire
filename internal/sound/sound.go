@@ -18,6 +18,11 @@ type Player struct {
 	audio   *oto.Context
 	muted   []byte
 	unmuted []byte
+	volume  float64
+
+	// oto stops a player once it is garbage collected, so the playing sound
+	// stays referenced until the next one replaces it.
+	playing *oto.Player
 }
 
 type decoded struct {
@@ -44,8 +49,8 @@ func decode(path string) (decoded, error) {
 }
 
 // Load decodes two MP3 files with the same sample rate and opens the audio
-// output.
-func Load(mutedPath, unmutedPath string) (*Player, error) {
+// output. Volume scales playback from 0 (silent) to 1 (as recorded).
+func Load(mutedPath, unmutedPath string, volume float64) (*Player, error) {
 	muted, err := decode(mutedPath)
 	if err != nil {
 		return nil, err
@@ -69,15 +74,20 @@ func Load(mutedPath, unmutedPath string) (*Player, error) {
 		return nil, fmt.Errorf("open audio output: %w", err)
 	}
 	<-ready
-	return &Player{audio: audio, muted: muted.pcm, unmuted: unmuted.pcm}, nil
+	return &Player{audio: audio, muted: muted.pcm, unmuted: unmuted.pcm, volume: volume}, nil
 }
 
-// Play starts the sound for the new mute state and returns immediately.
+// Play starts the sound for the new mute state and returns immediately. A
+// sound still playing stops, so rapid toggles do not overlap.
 func (p *Player) Play(muted bool) {
 	pcm := p.unmuted
 	if muted {
 		pcm = p.muted
 	}
-	// The audio context keeps the player alive until it finishes.
-	p.audio.NewPlayer(bytes.NewReader(pcm)).Play()
+	if p.playing != nil {
+		p.playing.Pause()
+	}
+	p.playing = p.audio.NewPlayer(bytes.NewReader(pcm))
+	p.playing.SetVolume(p.volume)
+	p.playing.Play()
 }
